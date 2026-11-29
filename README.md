@@ -1,6 +1,6 @@
 # aeo-seo-dataforseo
 
-An agent skill (`SKILL.md`) for DataForSEO, for Hermes Agent, Claude Code, Grok, Cursor, and other agents that read skill files. It is the `dataforseo` tool skill for [aeo-seo](https://github.com/jbrck/aeo-seo): it pulls DataForSEO data into files the aeo-seo skills read. It works on its own too. Every claim about how DataForSEO behaves cites DataForSEO's own documentation, and a checker flags when those pages change.
+An agent skill (`SKILL.md`) for DataForSEO, for any AI agent that reads `SKILL.md` files or Agent Plugins packages: Claude Code, Codex, Cursor, Hermes Agent, and others. It is the `dataforseo` tool skill for [aeo-seo](https://github.com/jbrck/aeo-seo): it pulls DataForSEO data into files the aeo-seo skills read. It works on its own too. Every claim about how DataForSEO behaves cites DataForSEO's own documentation, and a checker flags when those pages change.
 
 ## Skill
 
@@ -10,21 +10,47 @@ An agent skill (`SKILL.md`) for DataForSEO, for Hermes Agent, Claude Code, Grok,
 
 You need your own DataForSEO account or licence. The script reads credentials from environment variables and never stores them. It is Python 3 standard library only, with offline tests next to it.
 
-## Quick start
+## Install
 
-Hermes Agent, linked so `git pull` updates the skill:
+The skills follow the open [Agent Skills](https://agentskills.io/specification) format, one `skills/<name>/SKILL.md` folder each, and the repo root is an [Agent Plugins](https://agent-plugins.org/) 1.0.0 package (`plugin.json`), so any agent that reads either format can use them. Nothing here is tied to one agent.
 
-```bash
-git clone git@github.com:jbrck/aeo-seo-dataforseo.git ~/aeo-seo-dataforseo
-hermes config set skills.external_dirs '["~/aeo-seo/skills", "~/aeo-seo-dataforseo/skills"]'
-hermes skills list
+### As a plugin
+
+Claude Code, from the `aeo-seo` marketplace:
+
+```
+/plugin marketplace add jbrck/aeo-seo
+/plugin install aeo-seo-dataforseo@aeo-seo
 ```
 
-Drop `~/aeo-seo/skills` from that list if you only want this skill. Other agents, copied:
+Hermes Agent:
 
 ```bash
-cp -r skills/seo-tools/dataforseo ~/.claude/skills/
+hermes plugins install jbrck/aeo-seo-dataforseo --no-enable
+hermes plugins enable aeo-seo-dataforseo
 ```
+
+Cursor loads Agent Plugins packages. Install from the Customize page, or clone the repo into `~/.cursor/plugins/local/aeo-seo-dataforseo` to load it locally.
+
+Plugin loaders may prefix skill names with the plugin name (for example `aeo-seo-dataforseo:dataforseo`). Cross-references in `related_skills` use the bare skill name.
+
+### As plain skills
+
+For any agent that reads `SKILL.md` folders. Symlinks keep the skills current with `git pull`:
+
+```bash
+git clone https://github.com/jbrck/aeo-seo-dataforseo.git ~/aeo-seo-dataforseo
+mkdir -p ~/.agents/skills
+ln -s ~/aeo-seo-dataforseo/skills/* ~/.agents/skills/
+```
+
+| Agent | Skills folder |
+|---|---|
+| Codex | `~/.agents/skills/` |
+| Cursor | `~/.agents/skills/`, `~/.cursor/skills/`, or `~/.claude/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| Hermes Agent | add `~/aeo-seo-dataforseo/skills` to `skills.external_dirs` |
+| Anything else | whatever folder it reads skills from, or point it at `skills/` |
 
 ## Keeping it current
 
@@ -45,7 +71,7 @@ pytest -q
 python3 tools/validate_skills.py
 ```
 
-Rules the validator enforces: `name` matches the folder; `description` starts with "Use when", ends with a period, and is 60 characters or fewer; `author` is `Justin Brock (jbrck)`; `license` is MIT; every skill has a `## Sources` section and only cites ids that exist in `sources/registry.json`; scripts have tests; no machine paths or key-shaped strings. Private strings that must never be published go one regex per line in `.local/forbidden.txt`, which git ignores.
+Rules the validator enforces: `name` matches the folder; `description` starts with "Use when", ends with a period, and is 60 characters or fewer; only Agent Skills spec fields sit at the top level, in block-style YAML; `metadata.author` is `Justin Brock (jbrck)`; `metadata.version` is semver; `license` is MIT; skills sit directly in `skills/<name>/`; `plugin.json` follows Agent Plugins 1.0.0 and `.claude-plugin/plugin.json` matches it; skill text names no agent-specific tools; every skill has a `## Sources` section and only cites ids that exist in `sources/registry.json`; scripts have tests; no machine paths or key-shaped strings. Private strings that must never be published go one regex per line in `.local/forbidden.txt`, which git ignores.
 
 ## License
 

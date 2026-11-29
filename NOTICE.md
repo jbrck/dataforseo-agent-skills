@@ -10,7 +10,9 @@ Facts about DataForSEO come from DataForSEO's own documentation, listed with URL
 
 | Path | What it is |
 |---|---|
-| `skills/seo-tools/dataforseo/` | The skill, its script, and tests |
+| `skills/dataforseo/` | The skill, its script, and tests |
+| `plugin.json` | Agent Plugins 1.0.0 manifest |
+| `.claude-plugin/plugin.json` | Claude Code plugin manifest |
 | `sources/registry.json` | Every cited source, with the date it was last checked |
 | `tools/check_sources.py` | Flags sources that changed since they were last read |
 | `tools/validate_skills.py` | Checks frontmatter, citations, and private strings |

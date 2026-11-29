@@ -8,12 +8,12 @@ import validate_skills as v  # noqa: E402
 GOOD = """---
 name: demo-skill
 description: "Use when testing the validator. Check it."
-version: 0.1.0
-author: Justin Brock (jbrck)
 license: MIT
+compatibility: "Python 3 standard library."
 metadata:
-  provenance:
-    - {repo: "example/upstream", path: "skills/x/SKILL.md", use: "section order"}
+  author: Justin Brock (jbrck)
+  version: "0.1.0"
+  provenance: "example/upstream:skills/x/SKILL.md (section order)"
 ---
 
 # Demo
@@ -25,15 +25,29 @@ Robots rules follow the standard [S:rfc9309].
 """
 
 
+PLUGIN = {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "name": "demo-plugin",
+          "version": "0.1.0", "description": "Demo.", "author": {"name": "Justin Brock", "url": "https://github.com/jbrck"},
+          "license": "MIT"}
+
+
+def write_plugin(root, plugin=None, claude=None):
+    plugin = dict(PLUGIN) if plugin is None else plugin
+    claude = {k: v for k, v in plugin.items() if k != "$schema"} if claude is None else claude
+    (root / "plugin.json").write_text(json.dumps(plugin))
+    (root / ".claude-plugin").mkdir(exist_ok=True)
+    (root / ".claude-plugin" / "plugin.json").write_text(json.dumps(claude))
+
+
 def make_repo(tmp_path, skill=GOOD, readme="| `demo-skill` | x |\n", notice="example/upstream (MIT)\n"):
     (tmp_path / "sources").mkdir()
     (tmp_path / "sources" / "registry.json").write_text(json.dumps(
         {"sources": [{"id": "rfc9309", "url": "https://www.rfc-editor.org/rfc/rfc9309"}]}))
-    d = tmp_path / "skills" / "seo-aeo" / "demo-skill"
+    d = tmp_path / "skills" / "demo-skill"
     d.mkdir(parents=True)
     (d / "SKILL.md").write_text(skill)
     (tmp_path / "README.md").write_text(readme)
     (tmp_path / "NOTICE.md").write_text(notice)
+    write_plugin(tmp_path)
     return tmp_path
 
 
@@ -70,7 +84,7 @@ def test_readme_must_list_skill(tmp_path):
 
 def test_scripts_need_tests(tmp_path):
     repo = make_repo(tmp_path)
-    s = repo / "skills" / "seo-aeo" / "demo-skill" / "scripts"
+    s = repo / "skills" / "demo-skill" / "scripts"
     s.mkdir()
     (s / "tool.py").write_text("print(1)\n")
     assert "demo-skill: scripts without tests" in v.validate(repo)[0]
@@ -93,7 +107,7 @@ def test_forbidden_generic_and_local(tmp_path):
 
 def test_em_dash_flagged_in_skill(tmp_path):
     errs, _ = v.validate(make_repo(tmp_path, skill=GOOD.replace("# Demo", "# Demo \u2014 x")))
-    assert "skills/seo-aeo/demo-skill/SKILL.md: em dash" in errs
+    assert "skills/demo-skill/SKILL.md: em dash" in errs
 
 
 def test_duplicate_registry_ids(tmp_path):
@@ -108,20 +122,85 @@ def test_author_must_be_justin(tmp_path):
     assert "demo-skill: author must be 'Justin Brock (jbrck)'" in errs
 
 
-def test_skills_in_every_category_folder(tmp_path):
-    repo = make_repo(tmp_path, readme="| `demo-skill` | x |\n| `tool-skill` | y |\n")
+def test_nested_skill_folders_rejected(tmp_path):
+    repo = make_repo(tmp_path)
     d = repo / "skills" / "seo-tools" / "tool-skill"
     d.mkdir(parents=True)
     (d / "SKILL.md").write_text(GOOD.replace("name: demo-skill", "name: tool-skill"))
     errs, n = v.validate(repo)
-    assert errs == [] and n == 2
-    (repo / "README.md").write_text("| `demo-skill` | x |\n")
-    assert "README.md: skill `tool-skill` not listed" in v.validate(repo)[0]
+    assert n == 1
+    assert "skills/seo-tools/tool-skill: nested skill; plugin loaders read only skills/<name>/SKILL.md" in errs
 
 
-def test_skill_names_unique_across_categories(tmp_path):
+def test_plugin_manifest_required(tmp_path):
     repo = make_repo(tmp_path)
-    d = repo / "skills" / "seo-tools" / "demo-skill"
-    d.mkdir(parents=True)
-    (d / "SKILL.md").write_text(GOOD)
-    assert "duplicate skill name demo-skill" in v.validate(repo)[0]
+    (repo / "plugin.json").unlink()
+    assert "plugin.json: missing (Agent Plugins 1.0.0 manifest)" in v.validate(repo)[0]
+
+
+def test_plugin_manifest_follows_agent_plugins_schema(tmp_path):
+    repo = make_repo(tmp_path)
+    bad = dict(PLUGIN, name="Demo_Plugin", skills="./skills", version="one", license="GPL",
+               author={"name": "Someone", "role": "x"})
+    bad["$schema"] = "https://example.com/schema.json"
+    write_plugin(repo, plugin=bad, claude={k: v for k, v in bad.items() if k != "$schema"})
+    errs = v.validate(repo)[0]
+    assert "plugin.json: $schema must be https://agent-plugins.org/schemas/1.0.0/plugin.schema.json" in errs
+    assert "plugin.json: name 'Demo_Plugin' is not a valid plugin name" in errs
+    assert "plugin.json: unknown field 'skills'" in errs
+    assert "plugin.json: version must be semver" in errs
+    assert "plugin.json: license must be MIT" in errs
+    assert "plugin.json: author may contain only name, email, url" in errs
+    assert "plugin.json: author.name must be 'Justin Brock'" in errs
+
+
+def test_claude_manifest_matches_plugin(tmp_path):
+    repo = make_repo(tmp_path)
+    write_plugin(repo, claude={"name": "demo-plugin", "version": "0.2.0", "description": "Demo."})
+    assert ".claude-plugin/plugin.json: version differs from plugin.json" in v.validate(repo)[0]
+    (repo / ".claude-plugin" / "plugin.json").unlink()
+    assert ".claude-plugin/plugin.json: missing (Claude Code manifest)" in v.validate(repo)[0]
+
+
+def test_top_level_fields_follow_agent_skills_spec(tmp_path):
+    skill = GOOD.replace("license: MIT\n", "license: MIT\nplatforms: [linux]\nversion: 0.1.0\n")
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: top-level field 'platforms' is not in the Agent Skills spec; move it under metadata" in errs
+    assert "demo-skill: top-level field 'version' is not in the Agent Skills spec; move it under metadata" in errs
+
+
+def test_author_and_version_live_in_metadata(tmp_path):
+    skill = GOOD.replace('  version: "0.1.0"\n', '  version: "one"\n')
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: metadata.version must be semver" in errs
+
+
+def test_compatibility_max_500_chars(tmp_path):
+    skill = GOOD.replace('compatibility: "Python 3 standard library."', "compatibility: " + "x" * 501)
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: compatibility must be 1 to 500 characters" in errs
+
+
+def test_no_agent_specific_tool_names(tmp_path):
+    skill = GOOD.replace("Robots rules follow", "Run `terminal(command=\"ls\")` and `skill_view`. Robots rules follow")
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: agent-specific tool name 'terminal(' in body; describe the action instead" in errs
+    assert "demo-skill: agent-specific tool name 'skill_view' in body; describe the action instead" in errs
+
+
+def test_frontmatter_block_style_only(tmp_path):
+    skill = GOOD.replace("  author: Justin Brock (jbrck)\n", "  author: Justin Brock (jbrck)\n  tags: [seo, aeo]\n")
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: frontmatter uses flow style ([...] or {...}); strict Agent Skills parsers reject it" in errs
+
+
+def test_metadata_values_are_strings(tmp_path):
+    skill = GOOD.replace('  version: "0.1.0"\n', '  version: "0.1.0"\n  hermes:\n    tags: seo\n')
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: metadata must map string keys to string values (Agent Skills spec)" in errs
+
+
+def test_provenance_string_format(tmp_path):
+    skill = GOOD.replace('"example/upstream:skills/x/SKILL.md (section order)"', '"example/upstream section order"')
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: provenance entries must read 'owner/repo:path (idea used)', separated by '; '" in errs

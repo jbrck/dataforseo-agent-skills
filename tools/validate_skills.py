@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
-"""Validate every skill in skills/<category>/ before a commit.
+"""Validate every skill in skills/<name>/ and the plugin manifests before a commit.
 
 Usage:
   python3 tools/validate_skills.py            # from the repo root; exit 1 on any error
 Checks:
-  - frontmatter: name == folder, description starts "Use when", ends ".", <= 60 chars,
-    semver version, author 'Justin Brock (jbrck)', license MIT
+  - frontmatter uses only Agent Skills spec top-level fields (name, description, license,
+    compatibility, metadata, allowed-tools); name == folder; description starts "Use when",
+    ends ".", <= 60 chars; license MIT; compatibility 1 to 500 chars when present;
+    metadata.author 'Justin Brock (jbrck)'; metadata.version semver; block style only (strict
+    YAML parsers such as the spec's skills-ref reject [...] and {...})
+  - skills sit directly in skills/<name>/ (Agent Plugins loaders do not search deeper)
+  - plugin.json follows Agent Plugins 1.0.0; .claude-plugin/plugin.json matches it
+  - no agent-specific tool names (skill_view, browser_exec, terminal(, ...) in the body, so the
+    skill works in any agent
   - body has a "## Sources" heading and at least one [S:<id>] citation; every id exists in
     sources/registry.json
-  - metadata.provenance entries ({repo, path, use}) name a repo that NOTICE.md credits
+  - metadata maps string keys to string values (Agent Skills spec)
+  - metadata.provenance reads 'owner/repo:path (idea used)'; entries separated by '; '; each repo
+    is credited in NOTICE.md
   - a skill with scripts/*.py has at least one scripts/test_*.py
   - README.md lists every skill as `name`; skill names are unique across categories
   - no em dashes in SKILL.md, README.md, NOTICE.md
@@ -26,7 +35,15 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CITE = re.compile(r"\[S:([a-z0-9][a-z0-9-]*)\]")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+PROVENANCE = re.compile(r"^([\w.-]+/[\w.-]+):(\S+) \((.+)\)$")
 AUTHOR = "Justin Brock (jbrck)"
+PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+PLUGIN_FIELDS = {"$schema", "name", "version", "description", "author", "homepage", "repository", "license",
+                 "keywords", "extensions"}
+PLUGIN_NAME = re.compile(r"^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
+SPEC_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+AGENT_TOOLS = ["skill_view", "skills_list", "browser_exec", "web_extract", "vision_analyze", "delegate_task",
+               "cronjob_manage", "execute_code", "terminal(", "clarify("]
 GENERIC_FORBIDDEN = [
     r"/home/[a-z0-9_-]+/",
     r"/mnt/[a-z]",
@@ -43,6 +60,21 @@ def frontmatter(text):
         raise ValueError("no frontmatter")
     end = text.index("\n---\n", 4)
     return yaml.safe_load(text[4:end]) or {}, text[end + 5:]
+
+
+def uses_flow_style(text):
+    stack = [yaml.compose(text[4:text.index("\n---\n", 4)])]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        if getattr(node, "flow_style", False):
+            return True
+        if isinstance(node, yaml.MappingNode):
+            stack += [n for pair in node.value for n in pair]
+        elif isinstance(node, yaml.SequenceNode):
+            stack += node.value
+    return False
 
 
 def load_forbidden(root):
@@ -65,10 +97,20 @@ def check_skill(skill_md, ids, notice):
         errs.append(f"{name}: frontmatter name {fm.get('name')!r} != folder")
     if not (desc.startswith("Use when") and desc.endswith(".") and len(desc) <= 60):
         errs.append(f"{name}: description must start 'Use when', end '.', be <= 60 chars ({len(desc)})")
-    if not SEMVER.match(str(fm.get("version", ""))):
-        errs.append(f"{name}: version must be semver")
-    if fm.get("author") != AUTHOR:
+    meta = fm.get("metadata") if isinstance(fm.get("metadata"), dict) else {}
+    if uses_flow_style(skill_md.read_text(encoding="utf-8")):
+        errs.append(f"{name}: frontmatter uses flow style ([...] or {{...}}); strict Agent Skills parsers reject it")
+    for field in sorted(set(fm) - SPEC_FIELDS):
+        errs.append(f"{name}: top-level field {field!r} is not in the Agent Skills spec; move it under metadata")
+    if not SEMVER.match(str(meta.get("version", ""))):
+        errs.append(f"{name}: metadata.version must be semver")
+    if meta.get("author") != AUTHOR:
         errs.append(f"{name}: author must be {AUTHOR!r}")
+    if "compatibility" in fm and not 1 <= len(str(fm["compatibility"])) <= 500:
+        errs.append(f"{name}: compatibility must be 1 to 500 characters")
+    for tool in AGENT_TOOLS:
+        if tool in body:
+            errs.append(f"{name}: agent-specific tool name {tool!r} in body; describe the action instead")
     if fm.get("license") != "MIT":
         errs.append(f"{name}: license must be MIT")
     if "\n## Sources" not in "\n" + body:
@@ -78,11 +120,14 @@ def check_skill(skill_md, ids, notice):
         errs.append(f"{name}: no [S:<id>] citations")
     for cid in sorted(cited - ids):
         errs.append(f"{name}: unknown source id [S:{cid}]")
-    for p in ((fm.get("metadata") or {}).get("provenance") or []):
-        if not isinstance(p, dict) or not {"repo", "path", "use"} <= set(p):
-            errs.append(f"{name}: provenance entries need repo, path, use")
-        elif p["repo"] not in notice:
-            errs.append(f"{name}: provenance repo {p['repo']} not credited in NOTICE.md")
+    if not all(isinstance(k, str) and isinstance(val, str) for k, val in meta.items()):
+        errs.append(f"{name}: metadata must map string keys to string values (Agent Skills spec)")
+    for entry in [e for e in str(meta.get("provenance") or "").split("; ") if e]:
+        m = PROVENANCE.match(entry)
+        if not m:
+            errs.append(f"{name}: provenance entries must read 'owner/repo:path (idea used)', separated by '; '")
+        elif m.group(1) not in notice:
+            errs.append(f"{name}: provenance repo {m.group(1)} not credited in NOTICE.md")
     scripts = skill_md.parent / "scripts"
     if scripts.is_dir():
         code = [f for f in scripts.glob("*.py") if not f.name.startswith("test_")]
@@ -106,6 +151,37 @@ def scan_files(root, forbidden):
     return errs
 
 
+def check_plugin(root):
+    errs = []
+    path = root / "plugin.json"
+    if not path.is_file():
+        return ["plugin.json: missing (Agent Plugins 1.0.0 manifest)"]
+    plugin = json.loads(path.read_text(encoding="utf-8"))
+    if plugin.get("$schema") != PLUGIN_SCHEMA:
+        errs.append(f"plugin.json: $schema must be {PLUGIN_SCHEMA}")
+    name = plugin.get("name", "")
+    if not (isinstance(name, str) and 1 <= len(name) <= 64 and PLUGIN_NAME.match(name)):
+        errs.append(f"plugin.json: name {name!r} is not a valid plugin name")
+    errs += [f"plugin.json: unknown field {k!r}" for k in sorted(set(plugin) - PLUGIN_FIELDS)]
+    if not SEMVER.match(str(plugin.get("version", ""))):
+        errs.append("plugin.json: version must be semver")
+    if plugin.get("license") != "MIT":
+        errs.append("plugin.json: license must be MIT")
+    author = plugin.get("author") if isinstance(plugin.get("author"), dict) else {}
+    if set(author) - {"name", "email", "url"}:
+        errs.append("plugin.json: author may contain only name, email, url")
+    if author.get("name") != "Justin Brock":
+        errs.append("plugin.json: author.name must be 'Justin Brock'")
+    claude_path = root / ".claude-plugin" / "plugin.json"
+    if not claude_path.is_file():
+        return errs + [".claude-plugin/plugin.json: missing (Claude Code manifest)"]
+    claude = json.loads(claude_path.read_text(encoding="utf-8"))
+    for key in ("name", "version", "description"):
+        if claude.get(key) != plugin.get(key):
+            errs.append(f".claude-plugin/plugin.json: {key} differs from plugin.json")
+    return errs
+
+
 def validate(root=ROOT):
     root = pathlib.Path(root)
     errs = []
@@ -115,15 +191,17 @@ def validate(root=ROOT):
     ids = set(id_list)
     notice = (root / "NOTICE.md").read_text(encoding="utf-8")
     readme = (root / "README.md").read_text(encoding="utf-8")
-    skills = sorted((root / "skills").glob("*/*/SKILL.md"))
+    skills = sorted((root / "skills").glob("*/SKILL.md"))
+    for nested in sorted((root / "skills").glob("*/*/SKILL.md")):
+        rel = nested.parent.relative_to(root).as_posix()
+        errs.append(f"{rel}: nested skill; plugin loaders read only skills/<name>/SKILL.md")
     if not skills:
         errs.append("no skills found under skills/")
-    names = [s.parent.name for s in skills]
-    errs += [f"duplicate skill name {n}" for n in sorted({n for n in names if names.count(n) > 1})]
     for s in skills:
         errs += check_skill(s, ids, notice)
         if f"`{s.parent.name}`" not in readme:
             errs.append(f"README.md: skill `{s.parent.name}` not listed")
+    errs += check_plugin(root)
     errs += scan_files(root, load_forbidden(root))
     return errs, len(skills)
 
