@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2026-11-28
+- Repo and plugin renamed from `aeo-seo-dataforseo` to `dataforseo`. GitHub redirects the old URL; reinstall the plugin under the new name.
+- README states the skill is unofficial and not made by the vendor.
+
 ## 0.2.0 - 2026-11-28
 - Packaged as a portable plugin: root `plugin.json` (Agent Plugins 1.0.0) for Hermes Agent, Cursor, and other Agent Plugins clients, plus `.claude-plugin/plugin.json` for Claude Code.
 - Skills moved to `skills/<name>/`, because plugin loaders read only immediate children of `skills/`.
