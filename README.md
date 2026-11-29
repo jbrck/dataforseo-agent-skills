@@ -1,4 +1,4 @@
-# dataforseo
+# dataforseo-agent-skills
 
 An unofficial agent skill (`SKILL.md`) for DataForSEO, for any AI agent that reads `SKILL.md` files or Agent Plugins packages: Claude Code, Codex, Cursor, Hermes Agent, and others. It is the `dataforseo` tool skill for [aeo-seo](https://github.com/jbrck/aeo-seo): it pulls DataForSEO data into files the aeo-seo skills read. It works on its own too. Every claim about how DataForSEO behaves cites DataForSEO's own documentation, and a checker flags when those pages change.
 
@@ -20,28 +20,28 @@ Claude Code, from the `aeo-seo` marketplace:
 
 ```
 /plugin marketplace add jbrck/aeo-seo
-/plugin install dataforseo@aeo-seo
+/plugin install dataforseo-agent-skills@aeo-seo
 ```
 
 Hermes Agent:
 
 ```bash
-hermes plugins install jbrck/dataforseo --no-enable
-hermes plugins enable dataforseo
+hermes plugins install jbrck/dataforseo-agent-skills --no-enable
+hermes plugins enable dataforseo-agent-skills
 ```
 
-Cursor loads Agent Plugins packages. Install from the Customize page, or clone the repo into `~/.cursor/plugins/local/dataforseo` to load it locally.
+Cursor loads Agent Plugins packages. Install from the Customize page, or clone the repo into `~/.cursor/plugins/local/dataforseo-agent-skills` to load it locally.
 
-Plugin loaders may prefix skill names with the plugin name (for example `dataforseo:dataforseo`). Cross-references in `related_skills` use the bare skill name.
+Plugin loaders may prefix skill names with the plugin name (for example `dataforseo-agent-skills:dataforseo`). Cross-references in `related_skills` use the bare skill name.
 
 ### As plain skills
 
 For any agent that reads `SKILL.md` folders. Symlinks keep the skills current with `git pull`:
 
 ```bash
-git clone https://github.com/jbrck/dataforseo.git ~/dataforseo
+git clone https://github.com/jbrck/dataforseo-agent-skills.git ~/dataforseo-agent-skills
 mkdir -p ~/.agents/skills
-ln -s ~/dataforseo/skills/* ~/.agents/skills/
+ln -s ~/dataforseo-agent-skills/skills/* ~/.agents/skills/
 ```
 
 | Agent | Skills folder |
@@ -49,7 +49,7 @@ ln -s ~/dataforseo/skills/* ~/.agents/skills/
 | Codex | `~/.agents/skills/` |
 | Cursor | `~/.agents/skills/`, `~/.cursor/skills/`, or `~/.claude/skills/` |
 | Claude Code | `~/.claude/skills/` |
-| Hermes Agent | add `~/dataforseo/skills` to `skills.external_dirs` |
+| Hermes Agent | add `~/dataforseo-agent-skills/skills` to `skills.external_dirs` |
 | Anything else | whatever folder it reads skills from, or point it at `skills/` |
 
 ## Keeping it current

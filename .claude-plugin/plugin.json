@@ -1,13 +1,13 @@
 {
-  "name": "dataforseo",
-  "version": "0.3.0",
+  "name": "dataforseo-agent-skills",
+  "version": "0.4.0",
   "description": "DataForSEO skill for AI agents: SERP, keyword, and budgeted LLM answer pulls. Tool skill for aeo-seo.",
   "author": {
     "name": "Justin Brock",
     "url": "https://github.com/jbrck"
   },
-  "homepage": "https://github.com/jbrck/dataforseo",
-  "repository": "https://github.com/jbrck/dataforseo",
+  "homepage": "https://github.com/jbrck/dataforseo-agent-skills",
+  "repository": "https://github.com/jbrck/dataforseo-agent-skills",
   "license": "MIT",
   "keywords": [
     "seo",
