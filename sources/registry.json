@@ -1,0 +1,221 @@
+{
+  "about": "Every external source the skills cite. Skills cite with [S:<id>]. tools/check_sources.py fills last_updated, fingerprint, final_url and checked_on.",
+  "sources": [
+    {
+      "id": "dfs-auth",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO API v3: authentication",
+      "url": "https://docs.dataforseo.com/v3/auth/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/auth/",
+      "last_updated": "2026-02-13",
+      "fingerprint": "sha256:e4b3bc9203bd353b",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-sandbox",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO API v3: sandbox",
+      "url": "https://docs.dataforseo.com/v3/appendix/sandbox/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/appendix/sandbox/",
+      "last_updated": "2026-10-20",
+      "fingerprint": "sha256:3b48d1d66089121d",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-user-data",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO API v3: user data (balance)",
+      "url": "https://docs.dataforseo.com/v3/appendix/user_data/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/appendix/user_data/",
+      "last_updated": "2026-09-21",
+      "fingerprint": "sha256:93d37d9788e5a943",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-errors",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO API v3: errors and status codes",
+      "url": "https://docs.dataforseo.com/v3/appendix/errors/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/appendix/errors/",
+      "last_updated": "2026-11-25",
+      "fingerprint": "sha256:f1a1f1082ff368fc",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-serp-live-advanced",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: Live Google Organic SERP Advanced",
+      "url": "https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/",
+      "last_updated": "2026-11-16",
+      "fingerprint": "sha256:ccfa82e4da01fd3f",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-ranked-keywords",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO Labs: Google ranked keywords (live)",
+      "url": "https://docs.dataforseo.com/v3/dataforseo_labs/google/ranked_keywords/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/dataforseo_labs/google/ranked_keywords/live/",
+      "last_updated": "2026-10-09",
+      "fingerprint": "sha256:490d1402a1a2591a",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-search-volume",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: Google Ads search volume (live)",
+      "url": "https://docs.dataforseo.com/v3/keywords_data/google_ads/search_volume/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/keywords_data/google_ads/search_volume/live/",
+      "last_updated": "2026-10-20",
+      "fingerprint": "sha256:cb1ffc7f1efde3cb",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-backlinks-summary",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: backlinks summary (live)",
+      "url": "https://docs.dataforseo.com/v3/backlinks/summary/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/backlinks/summary/live/",
+      "last_updated": "2026-07-29",
+      "fingerprint": "sha256:3a525b9c473bac66",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-llm-chatgpt",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: Live ChatGPT LLM Responses",
+      "url": "https://docs.dataforseo.com/v3/ai_optimization/chat_gpt/llm_responses/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo",
+        "ai-search"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/ai_optimization/chat_gpt/llm_responses/live/",
+      "last_updated": "2026-11-11",
+      "fingerprint": "sha256:2dc2c12e486dfd85",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-llm-claude",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: Live Claude LLM Responses",
+      "url": "https://docs.dataforseo.com/v3/ai_optimization/claude/llm_responses/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo",
+        "ai-search"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/ai_optimization/claude/llm_responses/live/",
+      "last_updated": "2026-10-30",
+      "fingerprint": "sha256:a559d8c768f7e227",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-llm-gemini",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: Live Gemini LLM Responses",
+      "url": "https://docs.dataforseo.com/v3/ai_optimization/gemini/llm_responses/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo",
+        "ai-search"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/ai_optimization/gemini/llm_responses/live/",
+      "last_updated": "2026-11-11",
+      "fingerprint": "sha256:81ba747cd5ef8809",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-llm-perplexity",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: Live Perplexity LLM Responses",
+      "url": "https://docs.dataforseo.com/v3/ai_optimization/perplexity/llm_responses/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo",
+        "ai-search"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/ai_optimization/perplexity/llm_responses/live/",
+      "last_updated": "2026-10-30",
+      "fingerprint": "sha256:76b88ed5e6239d00",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-llm-mentions",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO: LLM Mentions search (live)",
+      "url": "https://docs.dataforseo.com/v3/ai_optimization/llm_mentions/search_mentions/live/",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo",
+        "ai-search"
+      ],
+      "final_url": "https://docs.dataforseo.com/v3/ai_optimization/llm_mentions/search_mentions/live/",
+      "last_updated": "2026-11-27",
+      "fingerprint": "sha256:dd7bc393647c9791",
+      "checked_on": "2026-11-28"
+    },
+    {
+      "id": "dfs-mcp",
+      "publisher": "DataForSEO",
+      "title": "DataForSEO MCP server (v3) README",
+      "url": "https://github.com/dataforseo/mcp-server-typescript",
+      "kind": "official",
+      "topics": [
+        "tools",
+        "dataforseo",
+        "mcp"
+      ],
+      "final_url": "https://github.com/dataforseo/mcp-server-typescript",
+      "last_updated": null,
+      "fingerprint": "sha256:21cb09d29d44de52",
+      "checked_on": "2026-11-28"
+    }
+  ]
+}
