@@ -10,6 +10,14 @@ An unofficial agent skill (`SKILL.md`) for DataForSEO, for any AI agent that rea
 
 You need your own DataForSEO account or licence. The script reads credentials from environment variables and never stores them. It is Python 3 standard library only, with offline tests next to it.
 
+## How these skills are built
+
+- Every claim about how a search engine, AI system, or vendor behaves cites the page it came from: `[S:<id>]` in the skill, resolved in `sources/registry.json` with the date the page was last checked.
+- `tools/check_sources.py` re-fetches every source and flags pages that changed or moved, so the skills are re-read when the documentation they rest on changes.
+- Facts about the tool come from the vendor's own documentation, summarized rather than copied.
+- The script is Python 3 standard library only, reads credentials from environment variables and never stores them, and has offline tests next to it. CI runs the validator (`tools/validate_skills.py`) and the tests on every push.
+- The skill and script were written for this repository; see [NOTICE.md](NOTICE.md).
+
 ## Install
 
 The skills follow the open [Agent Skills](https://agentskills.io/specification) format, one `skills/<name>/SKILL.md` folder each, and the repo root is an [Agent Plugins](https://agent-plugins.org/) 1.0.0 package (`plugin.json`), so any agent that reads either format can use them. Nothing here is tied to one agent.
