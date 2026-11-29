@@ -6,7 +6,7 @@ An unofficial agent skill (`SKILL.md`) for DataForSEO, for any AI agent that rea
 
 | Skill | Use it when |
 |---|---|
-| `dataforseo` | Pulling DataForSEO SERPs, keyword data, or LLM answers within a budget |
+| [`dataforseo`](skills/dataforseo/SKILL.md) | Pulling DataForSEO SERPs, keyword data, or LLM answers within a budget |
 
 You need your own DataForSEO account or licence. The script reads credentials from environment variables and never stores them. It is Python 3 standard library only, with offline tests next to it.
 
