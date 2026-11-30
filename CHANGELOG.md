@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 - 2026-11-30
+- README opens with a plain-English section: what the project does, who it is for, what you need, and what each skill does in everyday words. Each technical section starts with a one-line summary. Every `SKILL.md` has an "In plain terms" line under its title.
+
 ## 0.4.0 - 2026-11-28
 - Repo and plugin renamed from `dataforseo` to `dataforseo-agent-skills`, so the name cannot be mistaken for the vendor's own. GitHub redirects the old URLs; reinstall the plugin under the new name. The skill is still named `dataforseo`.
 

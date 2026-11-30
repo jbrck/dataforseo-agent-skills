@@ -5,12 +5,14 @@ license: MIT
 compatibility: DataForSEO API login and password in DATAFORSEO_USERNAME and DATAFORSEO_PASSWORD; Python 3 (standard library); web access.
 metadata:
   author: Justin Brock (jbrck)
-  version: 0.2.0
+  version: 0.2.1
   tags: seo, aeo, dataforseo, serp, keywords, backlinks, llm-responses, api, mcp
   related_skills: query-research, content-opportunities, ai-answer-audit, page-review, search-program
 ---
 
 # DataForSEO
+
+**In plain terms:** Pulls Google results, search volumes, and AI assistant answers from DataForSEO, a pay-per-use data service, and stops before it spends more than the budget you set.
 
 Pay-per-call API for live SERPs, keyword volumes, ranked keywords, backlinks, and answers from ChatGPT, Claude, Gemini, and Perplexity. Every call costs money, so the script records spend and stops at a budget. LLM answers convert straight into `ai-answer-audit` lines.
 

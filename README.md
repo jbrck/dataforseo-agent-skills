@@ -1,16 +1,24 @@
 # dataforseo-agent-skills
 
-An unofficial agent skill (`SKILL.md`) for DataForSEO, for any AI agent that reads `SKILL.md` files or Agent Plugins packages: Claude Code, Codex, Cursor, Hermes Agent, and others. It is the `dataforseo` tool skill for [aeo-seo](https://github.com/jbrck/aeo-seo): it pulls DataForSEO data into files the aeo-seo skills read. It works on its own too. Every claim about how DataForSEO behaves cites DataForSEO's own documentation, and a checker flags when those pages change.
+## What this does, in plain English
 
-## Skill
+DataForSEO is a pay-per-use data service. Each request costs a small fee and returns live Google results, how many people search for a phrase, which sites link to a website, and the answers ChatGPT, Claude, Gemini, and Perplexity give to a question.
 
-| Skill | Use it when |
+This skill teaches an AI assistant that can work on your computer, such as Claude Code, Cursor, Codex, or Hermes Agent, how to use DataForSEO for you. It pulls that data for you, keeps a running total of what you have spent, and stops before it goes over the budget you set. You need your own DataForSEO account. DataForSEO charges per request, from money you load into the account.
+
+It is an add-on for [aeo-seo](https://github.com/jbrck/aeo-seo), a collection of skills for getting a business found in Google and in AI answers, but it also works on its own. It is not made or endorsed by the company behind DataForSEO.
+
+## What the skill does
+
+| Skill | What it does |
 |---|---|
-| [`dataforseo`](skills/dataforseo/SKILL.md) | Pulling DataForSEO SERPs, keyword data, or LLM answers within a budget |
+| [`dataforseo`](skills/dataforseo/SKILL.md) | Pulls Google results, search volumes, and AI assistant answers from DataForSEO, a pay-per-use data service, and stops before it spends more than the budget you set. |
 
-You need your own DataForSEO account or licence. The script reads credentials from environment variables and never stores them. It is Python 3 standard library only, with offline tests next to it.
+Your DataForSEO API login and password are read from settings on your own computer (environment variables called `DATAFORSEO_USERNAME` and `DATAFORSEO_PASSWORD`) and are never saved in a file. The script needs only Python 3 and has its own tests.
 
 ## How these skills are built
+
+In short: every fact about Google, AI companies, or a vendor links to the official page it came from, and the repo re-checks those pages so the skills get fixed when the facts change.
 
 - Every claim about how a search engine, AI system, or vendor behaves cites the page it came from: `[S:<id>]` in the skill, resolved in `sources/registry.json` with the date the page was last checked.
 - `tools/check_sources.py` re-fetches every source and flags pages that changed or moved, so the skills are re-read when the documentation they rest on changes.
@@ -19,6 +27,8 @@ You need your own DataForSEO account or licence. The script reads credentials fr
 - The skill and script were written for this repository; see [NOTICE.md](NOTICE.md).
 
 ## Install
+
+In short: one command adds it to Claude Code or Hermes Agent. For other AI assistants, copy or link the `skills` folder to wherever that assistant looks for skills.
 
 The skills follow the open [Agent Skills](https://agentskills.io/specification) format, one `skills/<name>/SKILL.md` folder each, and the repo root is an [Agent Plugins](https://agent-plugins.org/) 1.0.0 package (`plugin.json`), so any agent that reads either format can use them. Nothing here is tied to one agent.
 
@@ -62,6 +72,8 @@ ln -s ~/dataforseo-agent-skills/skills/* ~/.agents/skills/
 
 ## Keeping it current
 
+In short: these commands re-check the official pages the skills rely on and run the tests. Run them before using the skills for client work.
+
 ```bash
 python3 tools/check_sources.py
 python3 tools/check_sources.py --update
@@ -72,6 +84,8 @@ pytest -q
 `check_sources.py` prints SAME, CHANGED, MOVED, NEW, ERROR, or MANUAL per source and exits 1 when anything needs a look. For each CHANGED source, re-read the page, fix what the skill no longer gets right, and note it in `CHANGELOG.md`.
 
 ## Development
+
+In short: for people changing the skills. These commands install the test tools and check every skill against the repo's rules.
 
 ```bash
 python3 -m pip install -r requirements-dev.txt

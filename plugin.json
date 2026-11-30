@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dataforseo-agent-skills",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "DataForSEO skill for AI agents: SERP, keyword, and budgeted LLM answer pulls. Tool skill for aeo-seo.",
   "author": {
     "name": "Justin Brock",
