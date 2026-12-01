@@ -106,3 +106,22 @@ def test_call_posts_task_array_with_basic_auth():
     assert out == OK
     assert seen == {"auth": "Basic X", "url": "https://sandbox.dataforseo.com/v3/serp/google/organic/live/advanced",
                     "data": [{"keyword": "acme"}]}
+
+
+def test_country_is_recorded_on_raw_lines_and_answers():
+    lines, _ = d.run_llm(lambda path, task: OK, [{"id": "a", "prompt": "Best CRM?"}], "chatgpt", "m", runs=1,
+                         budget=1.0, country="GB", gap=0, captured_on="x")
+    assert lines[0]["country"] == "GB"
+    assert d.to_answer(lines[0])["country"] == "GB"
+    lines, _ = d.run_llm(lambda path, task: OK, [{"id": "a", "prompt": "Best CRM?"}], "chatgpt", "m", runs=1,
+                         budget=1.0, gap=0, captured_on="x")
+    assert "country" not in lines[0] and "country" not in d.to_answer(lines[0])
+
+
+def test_country_refused_where_it_would_not_apply():
+    import pytest
+    with pytest.raises(ValueError, match="no web search country"):
+        d.run_llm(lambda path, task: OK, [{"id": "a", "prompt": "x"}], "gemini", "m", country="GB", gap=0)
+    with pytest.raises(ValueError, match="needs web search"):
+        d.run_llm(lambda path, task: OK, [{"id": "a", "prompt": "x"}], "chatgpt", "m", web_search=False,
+                  country="GB", gap=0)

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2 - 2026-11-30
+- `dataforseo` 0.2.2: `--country` is recorded on raw lines and converted answers; a `prompt_matrix.py` prompts file supplies its own country; `--country` is refused for Gemini (no country setting on its endpoint) and when web search is off. Documented which engines and models support it.
+
 ## 0.4.1 - 2026-11-30
 - README opens with a plain-English section: what the project does, who it is for, what you need, and what each skill does in everyday words. Each technical section starts with a one-line summary. Every `SKILL.md` has an "In plain terms" line under its title.
 

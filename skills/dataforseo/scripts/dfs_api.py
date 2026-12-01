@@ -29,6 +29,7 @@ import urllib.request
 ENGINES = {"chatgpt": "chat_gpt", "claude": "claude", "gemini": "gemini", "perplexity": "perplexity"}
 OK_CODE = 20000
 MAX_PROMPT = 500
+COUNTRY_ENGINES = {"chatgpt", "claude", "perplexity"}  # Gemini's endpoint documents no web search country
 PLACEHOLDER = re.compile(r"\[[^\]]+\]")
 
 
@@ -107,12 +108,16 @@ def to_answer(raw):
         return None
     return {"prompt_id": raw["prompt_id"], "engine": raw["engine"] + "-api", "method": "api", "via": "dataforseo",
             "model": result.get("model_name"), "run": raw["run"], "captured_on": raw["captured_on"],
-            "text": "\n\n".join(texts), "cited_urls": urls}
+            "text": "\n\n".join(texts), "cited_urls": urls} | ({"country": raw["country"]} if raw.get("country") else {})
 
 
 def run_llm(post, prompts, engine, model, runs=3, budget=1.0, web_search=True, country=None, gap=2.0,
             captured_on=None):
     path, lines, spent = llm_path(engine), [], 0.0
+    if country and engine not in COUNTRY_ENGINES:
+        raise ValueError(f"{engine} has no web search country setting; run it without --country")
+    if country and not web_search:
+        raise ValueError("--country needs web search on")
     tasks = [(p["id"], llm_task(p["prompt"], model, web_search, country)) for p in prompts]
     for pid, task in tasks:
         for run in range(1, runs + 1):
@@ -121,8 +126,11 @@ def run_llm(post, prompts, engine, model, runs=3, budget=1.0, web_search=True, c
             resp = post(path, task)
             check(resp)
             spent += float(resp.get("cost") or 0)
-            lines.append({"prompt_id": pid, "run": run, "engine": engine, "model": model,
-                          "captured_on": captured_on, "response": resp})
+            line = {"prompt_id": pid, "run": run, "engine": engine, "model": model,
+                    "captured_on": captured_on, "response": resp}
+            if country and web_search:
+                line["country"] = country
+            lines.append(line)
             time.sleep(gap)
     return lines, spent
 
@@ -183,10 +191,12 @@ def main():
             print(json.dumps(call(llm_path(a.engine, "models"), auth, sandbox=a.sandbox), indent=2))
         else:
             with open(a.prompts, encoding="utf-8") as f:
-                prompts = json.load(f)["prompts"]
+                doc = json.load(f)
+            prompts = doc["prompts"]
+            country = a.country or doc.get("country")  # prompt_matrix.py files carry their country
             today = datetime.date.today().isoformat()
             lines, spent = run_llm(lambda path, task: call(path, auth, task=task, sandbox=a.sandbox), prompts,
-                                   a.engine, a.model, a.runs, a.budget, not a.no_web_search, a.country,
+                                   a.engine, a.model, a.runs, a.budget, not a.no_web_search, country,
                                    captured_on=today)
             with open(a.out, "a", encoding="utf-8") as f:
                 for line in lines:
