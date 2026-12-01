@@ -22,6 +22,7 @@ Checks:
   - README.md lists every skill as `name`; skill names are unique across categories
   - no em dashes in SKILL.md, README.md, NOTICE.md
   - markdown avoids stock AI phrases (AI_PHRASES); say the plain thing instead
+  - a skill with provenance has a '## Where the ideas came from' section linking each credited repo
   - no machine paths, private-range IPs or key-shaped strings anywhere; extra private patterns
     (one regex per line) come from the untracked file .local/forbidden.txt
 Needs PyYAML (requirements-dev.txt).
@@ -53,6 +54,7 @@ GENERIC_FORBIDDEN = [
 ]
 SKIP_PARTS = {".git", ".local", "__pycache__", ".pytest_cache"}
 TEXT_SUFFIXES = {".md", ".py", ".json", ".jsonl", ".txt", ".yml", ".yaml", ".csv", ""}
+IDEAS_SECTION = re.compile(r"^## Where the ideas came from\n(.*?)(?=^## |\Z)", re.M | re.S)
 AI_PHRASES = re.compile(
     r"\b(?:delv(?:e|es|ing)|leverag(?:e|es|ed|ing)|seamless(?:ly)?|robust|comprehensive|cutting[- ]edge"
     r"|game[- ]changer|empower(?:s|ed|ing)?|supercharg(?:e|es|ed|ing)|effortless(?:ly)?|elevat(?:e|es|ed|ing)"
@@ -130,12 +132,21 @@ def check_skill(skill_md, ids, notice):
         errs.append(f"{name}: unknown source id [S:{cid}]")
     if not all(isinstance(k, str) and isinstance(val, str) for k, val in meta.items()):
         errs.append(f"{name}: metadata must map string keys to string values (Agent Skills spec)")
-    for entry in [e for e in str(meta.get("provenance") or "").split("; ") if e]:
+    entries = [e for e in str(meta.get("provenance") or "").split("; ") if e]
+    ideas = IDEAS_SECTION.search(body)
+    if entries and not ideas:
+        errs.append(f"{name}: has provenance but no '## Where the ideas came from' section")
+    for entry in entries:
         m = PROVENANCE.match(entry)
         if not m:
             errs.append(f"{name}: provenance entries must read 'owner/repo:path (idea used)', separated by '; '")
-        elif m.group(1) not in notice:
+            continue
+        if m.group(1) not in notice:
             errs.append(f"{name}: provenance repo {m.group(1)} not credited in NOTICE.md")
+        if ideas and f"https://github.com/{m.group(1)}" not in ideas.group(1):
+            msg = f"{name}: provenance repo {m.group(1)} not linked in '## Where the ideas came from'"
+            if msg not in errs:
+                errs.append(msg)
     scripts = skill_md.parent / "scripts"
     if scripts.is_dir():
         code = [f for f in scripts.glob("*.py") if not f.name.startswith("test_")]

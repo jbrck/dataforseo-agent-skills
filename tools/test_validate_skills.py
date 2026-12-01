@@ -20,6 +20,10 @@ metadata:
 
 Robots rules follow the standard [S:rfc9309].
 
+## Where the ideas came from
+
+The [upstream](https://github.com/example/upstream) project gave me the idea for the section order.
+
 ## Sources
 - [S:rfc9309]
 """
@@ -221,3 +225,15 @@ def test_plain_words_not_flagged(tmp_path):
     repo = make_repo(tmp_path)
     (repo / "guide.md").write_text("Robots rules, a licence unlocks saved crawls, publish the harness.\n")
     assert v.validate(repo)[0] == []
+
+
+def test_credited_projects_named_in_ideas_section(tmp_path):
+    skill = GOOD.replace("(https://github.com/example/upstream)", "(https://example.com)")
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: provenance repo example/upstream not linked in '## Where the ideas came from'" in errs
+
+
+def test_ideas_section_required_when_provenance(tmp_path):
+    skill = GOOD.replace("## Where the ideas came from\n", "## Other\n")
+    errs, _ = v.validate(make_repo(tmp_path, skill=skill))
+    assert "demo-skill: has provenance but no '## Where the ideas came from' section" in errs

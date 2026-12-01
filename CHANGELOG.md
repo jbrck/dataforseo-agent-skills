@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.7 - 2026-12-01
+- Validator matches ai-seo 0.3.2: a skill that credits another project must link it in a "Where the ideas came from" section.
+
 ## 0.4.6 - 2026-12-01
 - The validator now flags stock AI phrases in markdown, matching ai-seo.
 - README wording made plainer: the repeated "In short:" label at the top of each section is gone, and the sentence stays.
