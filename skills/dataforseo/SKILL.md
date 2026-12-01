@@ -5,7 +5,7 @@ license: MIT
 compatibility: DataForSEO API login and password in DATAFORSEO_USERNAME and DATAFORSEO_PASSWORD; Python 3 (standard library); web access.
 metadata:
   author: Justin Brock (jbrck)
-  version: 0.2.2
+  version: 0.2.3
   tags: seo, aeo, dataforseo, serp, keywords, backlinks, llm-responses, api, mcp
   related_skills: query-research, content-opportunities, ai-answer-audit, page-review, search-program
 ---
@@ -43,7 +43,7 @@ Set `S` to this skill's `scripts` folder and run these from the engagement folde
 | `python3 $S/dfs_api.py models --engine claude` | Models available for that engine |
 | `python3 $S/dfs_api.py llm --engine chatgpt --model <model> --prompts aeo/prompts.json --runs 3 --budget 2.00 --out aeo/dfs/chatgpt-raw.jsonl` | Each prompt x runs; stops at the budget |
 | `python3 $S/dfs_api.py llm --engine claude --model <model> --prompts aeo/matrix/prompts.uk.json --runs 3 --budget 2.00 --out aeo/dfs/claude-uk-raw.jsonl` | The same, searching the web from the file's country (from `ai-answer-audit` `prompt_matrix.py`) |
-| `python3 $S/dfs_api.py answers --raw aeo/dfs/chatgpt-raw.jsonl >> aeo/answers.jsonl` | Converts raw responses to `ai-answer-audit` lines |
+| `python3 $S/dfs_api.py answers --raw aeo/dfs/chatgpt-raw.jsonl >> aeo/answers.jsonl` | Converts raw responses to `ai-answer-audit` lines, keeping `fan_out_queries` (the web searches the engine ran) when the response has them |
 
 Add `--sandbox` to any command except `answers` to test for free.
 
@@ -63,6 +63,7 @@ Add `--sandbox` to any command except `answers` to test for free.
 5. **Convert and score.** Run `answers`, append to `aeo/answers.jsonl`, then score with `ai-answer-audit`. Converted lines use engine `<engine>-api`, method `api`, and `via: dataforseo`, so API answers never merge with browser captures.
 6. **Read with care.** Web search is off by default in the API; the script turns it on because AEO measures cited answers (`--no-web-search` to disable). ChatGPT's temperature defaults to 0.94, so answers vary run to run [S:dfs-llm-chatgpt]; that is why each prompt runs at least 3 times. API answers are not what the consumer apps show; label the method in every report.
 7. **Countries.** `--country GB` asks the engine to search the web from that country. ChatGPT supports it with web search on, except the o3-mini, o1-pro, and o1 models [S:dfs-llm-chatgpt]; Claude supports a fixed list of countries [S:dfs-llm-claude]; Perplexity supports it on Sonar models only [S:dfs-llm-perplexity]. Gemini's endpoint has no country setting [S:dfs-llm-gemini], so the script refuses `--country` for it. A prompts file from `prompt_matrix.py` carries its country, which the script uses when `--country` is left out. The country is saved on every raw line and answer, so `ai-answer-audit` can report by country.
+8. **Fan-out queries.** Each LLM response can list `fan_out_queries`, the related searches the engine ran to build its answer; the field is documented for ChatGPT, Claude, Gemini, and Perplexity [S:dfs-llm-chatgpt] [S:dfs-llm-claude] [S:dfs-llm-gemini] [S:dfs-llm-perplexity]. `answers` keeps them on each answer line, and `ai-answer-audit` `citation_census.py` counts them across prompts.
 
 ## Pitfalls
 - Some responses carry citations with empty text (the Perplexity example does) [S:dfs-llm-perplexity]. `answers` skips empty answers and prints how many it skipped.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.4 - 2026-11-30
+- `dataforseo` 0.2.3: `answers` keeps each response's `fan_out_queries` (the searches the engine ran), deduplicated, on the answer line.
+
 ## 0.4.3 - 2026-11-30
 - `tools/check_sources.py`: decodes gzip a server sends without being asked, and ignores digit runs of 15 or more in fingerprints (per-request tokens). Both made unchanged pages show as CHANGED.
 - `sources/registry.json`: baseline re-recorded on 2026-11-30 with the new fingerprint method.

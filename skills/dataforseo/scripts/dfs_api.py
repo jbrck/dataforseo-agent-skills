@@ -106,9 +106,14 @@ def to_answer(raw):
                     urls.append(ann["url"])
     if not texts:
         return None
+    fan_out = []
+    for q in result.get("fan_out_queries") or []:
+        if isinstance(q, str) and q.strip() and q.strip() not in fan_out:
+            fan_out.append(q.strip())
+    extra = ({"country": raw["country"]} if raw.get("country") else {}) | ({"fan_out_queries": fan_out} if fan_out else {})
     return {"prompt_id": raw["prompt_id"], "engine": raw["engine"] + "-api", "method": "api", "via": "dataforseo",
             "model": result.get("model_name"), "run": raw["run"], "captured_on": raw["captured_on"],
-            "text": "\n\n".join(texts), "cited_urls": urls} | ({"country": raw["country"]} if raw.get("country") else {})
+            "text": "\n\n".join(texts), "cited_urls": urls} | extra
 
 
 def run_llm(post, prompts, engine, model, runs=3, budget=1.0, web_search=True, country=None, gap=2.0,

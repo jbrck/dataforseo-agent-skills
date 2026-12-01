@@ -125,3 +125,14 @@ def test_country_refused_where_it_would_not_apply():
     with pytest.raises(ValueError, match="needs web search"):
         d.run_llm(lambda path, task: OK, [{"id": "a", "prompt": "x"}], "chatgpt", "m", web_search=False,
                   country="GB", gap=0)
+
+
+def test_to_answer_keeps_fan_out_queries():
+    resp = json.loads(json.dumps(OK))
+    resp["tasks"][0]["result"][0]["fan_out_queries"] = ["best crm for agencies 2026", " best crm for agencies 2026 ",
+                                                        "acme vs beta pricing", "", None]
+    ans = d.to_answer({"prompt_id": "p", "run": 1, "engine": "chatgpt", "captured_on": "x", "response": resp})
+    assert ans["fan_out_queries"] == ["best crm for agencies 2026", "acme vs beta pricing"]
+    resp["tasks"][0]["result"][0]["fan_out_queries"] = None
+    assert "fan_out_queries" not in d.to_answer({"prompt_id": "p", "run": 1, "engine": "chatgpt", "captured_on": "x",
+                                                 "response": resp})
