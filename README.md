@@ -16,15 +16,15 @@ It is an add-on for [ai-seo](https://github.com/jbrck/ai-seo), a collection of s
 
 Your DataForSEO API login and password are read from settings on your own computer (environment variables called `DATAFORSEO_USERNAME` and `DATAFORSEO_PASSWORD`) and are never saved in a file. The script needs only Python 3 and has its own tests.
 
-## How these skills are built
+## How I built these skills
 
-Every fact about Google, AI companies, or a vendor links to the official page it came from, and the repo re-checks those pages so the skills get fixed when the facts change.
+I link every fact about Google, the AI companies, or a vendor to the official page it came from. A script re-checks those pages, so I know when to fix a skill because the facts changed.
 
-- Every claim about how a search engine, AI system, or vendor behaves cites the page it came from: `[S:<id>]` in the skill, resolved in `sources/registry.json` with the date the page was last checked.
-- `tools/check_sources.py` re-fetches every source and flags pages that changed or moved, so the skills are re-read when the documentation they rest on changes.
-- Facts about the tool come from the vendor's own documentation, summarized rather than copied.
-- The script is Python 3 standard library only, reads credentials from environment variables and never stores them, and has offline tests next to it. CI runs the validator (`tools/validate_skills.py`) and the tests on every push.
-- The skill and script were written for this repository; see [NOTICE.md](NOTICE.md).
+- Every claim about how a search engine, AI system, or vendor behaves cites its source as `[S:<id>]`. The file `sources/registry.json` lists each source with its address and the date I last checked it.
+- `tools/check_sources.py` re-fetches every source and flags pages that changed or moved, so I re-read the skills that rest on them.
+- I summarize facts about the tool from the vendor's own documentation and don't copy it.
+- The script uses only Python 3's standard library, reads credentials from environment variables without storing them, and comes with offline tests. CI runs the validator (`tools/validate_skills.py`) and the tests on every push.
+- I wrote the skill and script for this repository; see [NOTICE.md](NOTICE.md).
 
 ## Install
 

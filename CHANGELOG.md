@@ -2,6 +2,7 @@
 
 ## 0.4.7 - 2026-12-01
 - Validator matches ai-seo 0.3.2: a skill that credits another project must link it in a "Where the ideas came from" section.
+- README section renamed "How I built these skills" and rewritten in active voice.
 
 ## 0.4.6 - 2026-12-01
 - The validator now flags stock AI phrases in markdown, matching ai-seo.
