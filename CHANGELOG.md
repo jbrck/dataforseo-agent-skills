@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 - 2026-11-30
+- `tools/check_sources.py`: decodes gzip a server sends without being asked, and ignores digit runs of 15 or more in fingerprints (per-request tokens). Both made unchanged pages show as CHANGED.
+- `sources/registry.json`: baseline re-recorded on 2026-11-30 with the new fingerprint method.
+
 ## 0.4.2 - 2026-11-30
 - `dataforseo` 0.2.2: `--country` is recorded on raw lines and converted answers; a `prompt_matrix.py` prompts file supplies its own country; `--country` is refused for Gemini (no country setting on its endpoint) and when web search is off. Documented which engines and models support it.
 

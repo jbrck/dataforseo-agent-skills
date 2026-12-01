@@ -13,8 +13,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/auth/",
       "last_updated": "2026-02-13",
-      "fingerprint": "sha256:e4b3bc9203bd353b",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:2cbe0383ddf7c73b",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-sandbox",
@@ -28,8 +28,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/appendix/sandbox/",
       "last_updated": "2026-10-20",
-      "fingerprint": "sha256:3b48d1d66089121d",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:714b911bfea9df31",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-user-data",
@@ -43,8 +43,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/appendix/user_data/",
       "last_updated": "2026-09-21",
-      "fingerprint": "sha256:93d37d9788e5a943",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:171cfb179170fb35",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-errors",
@@ -58,8 +58,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/appendix/errors/",
       "last_updated": "2026-11-25",
-      "fingerprint": "sha256:f1a1f1082ff368fc",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:f7129dbac1ba80dc",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-serp-live-advanced",
@@ -73,8 +73,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/",
       "last_updated": "2026-11-16",
-      "fingerprint": "sha256:ccfa82e4da01fd3f",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:eacad5cadda8a3b4",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-ranked-keywords",
@@ -88,8 +88,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/dataforseo_labs/google/ranked_keywords/live/",
       "last_updated": "2026-10-09",
-      "fingerprint": "sha256:490d1402a1a2591a",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:fcfe0913d6d2c0e6",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-search-volume",
@@ -103,8 +103,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/keywords_data/google_ads/search_volume/live/",
       "last_updated": "2026-10-20",
-      "fingerprint": "sha256:cb1ffc7f1efde3cb",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:7e10dbabaabc8e00",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-backlinks-summary",
@@ -118,8 +118,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/backlinks/summary/live/",
       "last_updated": "2026-07-29",
-      "fingerprint": "sha256:3a525b9c473bac66",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:3f72d0b446ab852d",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-llm-chatgpt",
@@ -134,8 +134,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/ai_optimization/chat_gpt/llm_responses/live/",
       "last_updated": "2026-11-11",
-      "fingerprint": "sha256:2dc2c12e486dfd85",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:8452f76f40e2b5b5",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-llm-claude",
@@ -150,8 +150,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/ai_optimization/claude/llm_responses/live/",
       "last_updated": "2026-10-30",
-      "fingerprint": "sha256:a559d8c768f7e227",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:3595d4522bfc62a7",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-llm-gemini",
@@ -166,8 +166,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/ai_optimization/gemini/llm_responses/live/",
       "last_updated": "2026-11-11",
-      "fingerprint": "sha256:81ba747cd5ef8809",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:70279d3ad78ae165",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-llm-perplexity",
@@ -182,8 +182,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/ai_optimization/perplexity/llm_responses/live/",
       "last_updated": "2026-10-30",
-      "fingerprint": "sha256:76b88ed5e6239d00",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:02905cf37b7ee5b9",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-llm-mentions",
@@ -198,8 +198,8 @@
       ],
       "final_url": "https://docs.dataforseo.com/v3/ai_optimization/llm_mentions/search_mentions/live/",
       "last_updated": "2026-11-27",
-      "fingerprint": "sha256:dd7bc393647c9791",
-      "checked_on": "2026-11-28"
+      "fingerprint": "sha256:898ae0992071ddee",
+      "checked_on": "2026-11-30"
     },
     {
       "id": "dfs-mcp",
@@ -215,7 +215,7 @@
       "final_url": "https://github.com/dataforseo/mcp-server-typescript",
       "last_updated": null,
       "fingerprint": "sha256:21cb09d29d44de52",
-      "checked_on": "2026-11-28"
+      "checked_on": "2026-11-30"
     }
   ]
 }

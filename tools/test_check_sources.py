@@ -91,3 +91,18 @@ def test_manual_sources_are_not_fetched():
         raise AssertionError("must not fetch")
     rows = c.run(reg, fetch=fetch, today="2026-11-28", update=True, delay=0)
     assert rows == [{"id": "m", "url": "https://x/m", "status": "MANUAL", "detail": "read in a browser"}]
+
+
+def test_fingerprint_ignores_per_request_tokens():
+    a = "<p>Main menu 12740747372219290804 true</p><p>Limit 2026 is 25000 rows</p>"
+    b = "<p>Main menu 17224596710045412765 true</p><p>Limit 2026 is 25000 rows</p>"
+    assert c.fingerprint(a) == c.fingerprint(b)
+    assert c.fingerprint(a) != c.fingerprint(a.replace("25000", "50000"))
+
+
+def test_unrequested_gzip_is_decoded():
+    import gzip
+    page = "<p>Release 30.1</p>".encode()
+    assert c._gunzip(gzip.compress(page)) == page
+    assert c._gunzip(gzip.compress(page * 500)[:200]).startswith(b"<p>Release 30.1</p>")
+    assert c._gunzip(page) == page

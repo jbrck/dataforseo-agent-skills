@@ -22,6 +22,7 @@ import re
 import sys
 import time
 import urllib.request
+import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "sources" / "registry.json"
@@ -35,6 +36,16 @@ DATE_PATTERNS = [
     re.compile(r'article:modified_time"\s+content="(\d{4}-\d{2}-\d{2})'),
 ]
 MONTH_PATTERN = re.compile(r"Last updated:?\s+([A-Z][a-z]+)\s+(\d{1,2}),\s+(\d{4})")
+
+
+def _gunzip(data):
+    """Some servers send gzip even when it wasn't requested; decode it (a truncated stream is fine)."""
+    if data[:2] == b"\x1f\x8b":
+        try:
+            return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(data)
+        except zlib.error:
+            return data
+    return data
 
 
 def extract_last_updated(html):
@@ -55,13 +66,15 @@ def visible_text(html):
 
 
 def fingerprint(html):
-    return "sha256:" + hashlib.sha256(visible_text(html).encode("utf-8")).hexdigest()[:16]
+    # Long digit runs are per-request tokens (Google Help Center prints one in the page text), not content.
+    text = re.sub(r"\d{15,}", "#", visible_text(html))
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def http_get(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.geturl(), resp.read().decode("utf-8", errors="replace")
+        return resp.geturl(), _gunzip(resp.read()).decode("utf-8", errors="replace")
 
 
 def compare(src, seen):
