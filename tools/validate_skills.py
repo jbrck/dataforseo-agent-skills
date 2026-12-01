@@ -21,6 +21,7 @@ Checks:
   - a skill with scripts/*.py has at least one scripts/test_*.py
   - README.md lists every skill as `name`; skill names are unique across categories
   - no em dashes in SKILL.md, README.md, NOTICE.md
+  - markdown avoids stock AI phrases (AI_PHRASES); say the plain thing instead
   - no machine paths, private-range IPs or key-shaped strings anywhere; extra private patterns
     (one regex per line) come from the untracked file .local/forbidden.txt
 Needs PyYAML (requirements-dev.txt).
@@ -52,6 +53,13 @@ GENERIC_FORBIDDEN = [
 ]
 SKIP_PARTS = {".git", ".local", "__pycache__", ".pytest_cache"}
 TEXT_SUFFIXES = {".md", ".py", ".json", ".jsonl", ".txt", ".yml", ".yaml", ".csv", ""}
+AI_PHRASES = re.compile(
+    r"\b(?:delv(?:e|es|ing)|leverag(?:e|es|ed|ing)|seamless(?:ly)?|robust|comprehensive|cutting[- ]edge"
+    r"|game[- ]changer|empower(?:s|ed|ing)?|supercharg(?:e|es|ed|ing)|effortless(?:ly)?|elevat(?:e|es|ed|ing)"
+    r"|testament|landscape|showcas(?:e|es|ed|ing)|pivotal|crucial|utiliz(?:e|es|ed|ing)|streamlin(?:e|es|ed|ing)"
+    r"|in today's|whether you're|look no further|serves as|stands as|it's worth noting|in conclusion|let's dive)\b",
+    re.IGNORECASE,
+)
 EM_DASH = "\u2014"
 
 
@@ -148,6 +156,9 @@ def scan_files(root, forbidden):
                 errs.append(f"{rel}: forbidden pattern {pat.pattern!r}")
         if f.name in ("SKILL.md", "README.md", "NOTICE.md") and EM_DASH in text:
             errs.append(f"{rel}: em dash")
+        if f.suffix == ".md":
+            for m in AI_PHRASES.finditer(text):
+                errs.append(f"{rel}: stock AI phrase {m.group(0).lower()!r}; say it plainly")
     return errs
 
 

@@ -204,3 +204,20 @@ def test_provenance_string_format(tmp_path):
     skill = GOOD.replace('"example/upstream:skills/x/SKILL.md (section order)"', '"example/upstream section order"')
     errs, _ = v.validate(make_repo(tmp_path, skill=skill))
     assert "demo-skill: provenance entries must read 'owner/repo:path (idea used)', separated by '; '" in errs
+
+
+def test_stock_ai_phrases_flagged_in_markdown(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / "reference").mkdir()
+    (repo / "reference" / "README.md").write_text("A comprehensive list that helps you leverage skills.\n")
+    (repo / "notes.py").write_text("# comprehensive docstring is code, not prose\n")
+    errs = v.validate(repo)[0]
+    assert "reference/README.md: stock AI phrase 'comprehensive'; say it plainly" in errs
+    assert "reference/README.md: stock AI phrase 'leverage'; say it plainly" in errs
+    assert not any(e.startswith("notes.py") for e in errs)
+
+
+def test_plain_words_not_flagged(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / "guide.md").write_text("Robots rules, a licence unlocks saved crawls, publish the harness.\n")
+    assert v.validate(repo)[0] == []

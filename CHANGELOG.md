@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.6 - 2026-12-01
+- The validator now flags stock AI phrases in markdown, matching ai-seo.
+
 ## 0.4.5 - 2026-12-01
 - The core repo and its marketplace are now `ai-seo` (formerly `aeo-seo`); links and install commands updated. Install with `/plugin marketplace add jbrck/ai-seo` then `/plugin install dataforseo-agent-skills@ai-seo`.
 
