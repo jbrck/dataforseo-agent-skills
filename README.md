@@ -1,7 +1,5 @@
 # dataforseo-agent-skills
 
-## What this does, in plain English
-
 DataForSEO is a pay-per-use data service. Each request costs a small fee and returns live Google results, how many people search for a phrase, which sites link to a website, and the answers ChatGPT, Claude, Gemini, and Perplexity give to a question.
 
 This skill teaches an AI assistant that can work on your computer, such as Claude Code, Cursor, Codex, or Hermes Agent, how to use DataForSEO for you. It pulls that data for you, keeps a running total of what you have spent, and stops before it goes over the budget you set. You need your own DataForSEO account. DataForSEO charges per request, from money you load into the account.

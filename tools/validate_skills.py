@@ -22,6 +22,7 @@ Checks:
   - README.md lists every skill as `name`; skill names are unique across categories
   - no em dashes in SKILL.md, README.md, NOTICE.md
   - markdown avoids stock AI phrases (AI_PHRASES); say the plain thing instead
+  - no headings that describe themselves ("What this is, in plain English"); say what the content is
   - a skill with provenance has a '## Where the ideas came from' section linking each credited repo
   - no machine paths, private-range IPs or key-shaped strings anywhere; extra private patterns
     (one regex per line) come from the untracked file .local/forbidden.txt
@@ -55,6 +56,7 @@ GENERIC_FORBIDDEN = [
 SKIP_PARTS = {".git", ".local", "__pycache__", ".pytest_cache"}
 TEXT_SUFFIXES = {".md", ".py", ".json", ".jsonl", ".txt", ".yml", ".yaml", ".csv", ""}
 IDEAS_SECTION = re.compile(r"^## Where the ideas came from\n(.*?)(?=^## |\Z)", re.M | re.S)
+SELF_HEADING = re.compile(r"^#{1,6} ((?:What this (?:is|does)\b|.*\bin plain English\b).*)$", re.M | re.I)
 AI_PHRASES = re.compile(
     r"\b(?:delv(?:e|es|ing)|leverag(?:e|es|ed|ing)|seamless(?:ly)?|robust|comprehensive|cutting[- ]edge"
     r"|game[- ]changer|empower(?:s|ed|ing)?|supercharg(?:e|es|ed|ing)|effortless(?:ly)?|elevat(?:e|es|ed|ing)"
@@ -170,6 +172,8 @@ def scan_files(root, forbidden):
         if f.suffix == ".md":
             for m in AI_PHRASES.finditer(text):
                 errs.append(f"{rel}: stock AI phrase {m.group(0).lower()!r}; say it plainly")
+            for m in SELF_HEADING.finditer(text):
+                errs.append(f"{rel}: heading {m.group(1).strip()!r} describes itself; say what the content is, or drop the heading")
     return errs
 
 

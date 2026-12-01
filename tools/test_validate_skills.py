@@ -221,6 +221,15 @@ def test_stock_ai_phrases_flagged_in_markdown(tmp_path):
     assert not any(e.startswith("notes.py") for e in errs)
 
 
+def test_self_describing_headings_flagged(tmp_path):
+    repo = make_repo(tmp_path)
+    (repo / "guide.md").write_text("# Guide\n\n## What this is, in plain English\n\nText.\n\n## What this does\n\nMore.\n\n## Crawl settings\n")
+    errs = v.validate(repo)[0]
+    assert "guide.md: heading 'What this is, in plain English' describes itself; say what the content is, or drop the heading" in errs
+    assert "guide.md: heading 'What this does' describes itself; say what the content is, or drop the heading" in errs
+    assert not any("Crawl settings" in e for e in errs)
+
+
 def test_plain_words_not_flagged(tmp_path):
     repo = make_repo(tmp_path)
     (repo / "guide.md").write_text("Robots rules, a licence unlocks saved crawls, publish the harness.\n")
