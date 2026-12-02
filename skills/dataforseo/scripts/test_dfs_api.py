@@ -30,6 +30,20 @@ def test_urls_and_auth():
         d.llm_path("bing")
 
 
+def test_credentials_prefer_login_and_accept_username_alias(monkeypatch):
+    monkeypatch.delenv("DATAFORSEO_USERNAME", raising=False)
+    monkeypatch.setenv("DATAFORSEO_LOGIN", "login")
+    monkeypatch.setenv("DATAFORSEO_PASSWORD", "password")
+    assert d.credentials() == d.auth_header("login", "password")
+    monkeypatch.setenv("DATAFORSEO_USERNAME", "other")
+    assert d.credentials() == d.auth_header("login", "password")
+    monkeypatch.delenv("DATAFORSEO_LOGIN")
+    assert d.credentials() == d.auth_header("other", "password")
+    monkeypatch.delenv("DATAFORSEO_USERNAME")
+    with pytest.raises(SystemExit):
+        d.credentials()
+
+
 def test_check_accepts_ok_and_rejects_errors():
     assert d.check(OK) == OK["tasks"]
     with pytest.raises(d.DfsError, match="40100"):

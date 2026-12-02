@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.4.9 - 2026-12-01
+- Re-read the DataForSEO MCP README and user data docs. The official v3 server now reads `DATAFORSEO_LOGIN`, so the script reads it first and still accepts `DATAFORSEO_USERNAME`. The skill gives the v3 `npx dataforseo-mcp-server@latest` command and notes that the v2 server is deprecated.
 ## 0.4.8 - 2026-12-01
 - Removed the "What this does, in plain English" heading from the top of the README; the intro now sits right under the title.
 - Validator matches ai-seo 0.3.4: it flags headings that describe themselves instead of naming the content.

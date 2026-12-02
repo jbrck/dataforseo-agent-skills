@@ -12,7 +12,7 @@ It is an add-on for [ai-seo](https://github.com/jbrck/ai-seo), a collection of s
 |---|---|
 | [`dataforseo`](skills/dataforseo/SKILL.md) | Pulls Google results, search volumes, and AI assistant answers from DataForSEO, a pay-per-use data service, and stops before it spends more than the budget you set. |
 
-Your DataForSEO API login and password are read from settings on your own computer (environment variables called `DATAFORSEO_USERNAME` and `DATAFORSEO_PASSWORD`) and are never saved in a file. The script needs only Python 3 and has its own tests.
+Your DataForSEO API login and password are read from settings on your own computer (environment variables called `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`; the older name `DATAFORSEO_USERNAME` still works) and are never saved in a file. The script needs only Python 3 and has its own tests.
 
 ## How I built these skills
 

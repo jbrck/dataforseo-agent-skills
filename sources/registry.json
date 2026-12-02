@@ -42,9 +42,9 @@
         "dataforseo"
       ],
       "final_url": "https://docs.dataforseo.com/v3/appendix/user_data/",
-      "last_updated": "2026-09-21",
-      "fingerprint": "sha256:171cfb179170fb35",
-      "checked_on": "2026-11-30"
+      "last_updated": "2026-12-01",
+      "fingerprint": "sha256:39c9781670c8f1a3",
+      "checked_on": "2026-12-01"
     },
     {
       "id": "dfs-errors",
@@ -214,8 +214,8 @@
       ],
       "final_url": "https://github.com/dataforseo/mcp-server-typescript",
       "last_updated": null,
-      "fingerprint": "sha256:21cb09d29d44de52",
-      "checked_on": "2026-11-30"
+      "fingerprint": "sha256:ffce26c9e5c58601",
+      "checked_on": "2026-12-01"
     }
   ]
 }

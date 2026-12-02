@@ -1,6 +1,6 @@
 {
   "name": "dataforseo-agent-skills",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "DataForSEO skill for AI agents: SERP, keyword, and budgeted LLM answer pulls. Tool skill for ai-seo.",
   "author": {
     "name": "Justin Brock",

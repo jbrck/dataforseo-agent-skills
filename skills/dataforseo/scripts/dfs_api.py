@@ -10,7 +10,8 @@ Usage:
       --budget 2.00 --out aeo/dfs/chatgpt-raw.jsonl [--no-web-search] [--country US] [--sandbox]
   python3 dfs_api.py answers --raw aeo/dfs/chatgpt-raw.jsonl >> aeo/answers.jsonl
 Auth: HTTP Basic with the API login and API password from the dashboard's API Access tab, read
-from DATAFORSEO_USERNAME and DATAFORSEO_PASSWORD (the names the official MCP server reads).
+from DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD, the names the official MCP server reads.
+DATAFORSEO_USERNAME still works as an alias for DATAFORSEO_LOGIN.
 --sandbox sends to sandbox.dataforseo.com: free, same response structure, dummy data. Live
 endpoints take one task per call. Success is status_code 20000 at the top level and per task.
 "llm" waits 2 s between calls and stops before a call once spend reaches --budget (USD).
@@ -141,10 +142,10 @@ def run_llm(post, prompts, engine, model, runs=3, budget=1.0, web_search=True, c
 
 
 def credentials():
-    login = os.environ.get("DATAFORSEO_USERNAME")
+    login = os.environ.get("DATAFORSEO_LOGIN") or os.environ.get("DATAFORSEO_USERNAME")
     password = os.environ.get("DATAFORSEO_PASSWORD")
     if not (login and password):
-        sys.exit("DATAFORSEO_USERNAME and DATAFORSEO_PASSWORD must be set")
+        sys.exit("DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD must be set")
     return auth_header(login, password)
 
 
